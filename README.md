@@ -144,9 +144,9 @@ description: alias for /cc-dash:ccd-setup
 | `EFFORT`   | on  | 현재 reasoning effort (low·medium·high·xhigh·max) — `/effort` 변경 즉시 반영, 모델 미지원 시 자동 숨김 | `🧠 effort xhigh`             | 1 |
 | `DURATION` | on  | 세션 시작 이후 경과 시간 | `⏱  dur 22m23s`                 | 1 |
 | `API_DUR`  | **off** | API 호출에 쓴 누적 시간 (경과 시간 중 실제 대기분) | `📡 api 4m32s`              | 1 |
-| `CTX`      | on  | 컨텍스트 사용률 — 페이로드가 주면 사용/전체 토큰 병기 | `📊 ctx 25% (50.0K/200.0K)`     | 1 |
+| `CTX`      | on  | 컨텍스트 사용률 (자동 압축 창 기준) | `📊 ctx 25%`     | 1 |
 | `CACHE`    | **off** | 프롬프트 캐시 적중률 + warm 이면 만료까지 남은 시간 (`prompt_cache`, 2.1.251+) | `♨️ cache 91% 46m` / `🧊 cache 91% cold` | 1 |
-| `TOKEN`    | on  | 세션 누적 입력 토큰 | `🪙 token 58.3K`                | 1 |
+| `TOKEN`    | on  | 현재 컨텍스트의 입력 토큰 (캐시 읽기/쓰기 포함) | `🪙 token 58.3K`                | 1 |
 | `COST`     | on  | 세션 누적 비용 — 5분 이상이면 시간당 소진율 병기 | `💸 cost $1.66 (~$4.5/h)`       | 1 |
 | `LINES`    | on  | 세션 중 추가/삭제한 코드 라인 수 | `✏️  +120/-34`                  | 1 |
 | `BUDGET`   | **off** | 오늘 지출 대비 일일 예산 — JSONL 스캔, 종량제 플랜용 | `💰 budget $4.21/$15 (28%)`| 1 |
@@ -166,7 +166,7 @@ description: alias for /cc-dash:ccd-setup
 컨텍스트 %, `now`(5h), `week`(7d), budget %는 동일한 임계 색상을 공유합니다: 녹색 → 주황(≥50%) → 빨강(≥80%).
 
 사용량 부가 표시(별도 토글 없음 — 부모 위젯을 따라갑니다):
-- `CTX`는 페이로드에 `context_window_size`가 오면 `(사용/전체)`를 병기합니다.
+- `CTX`는 비율만, `TOKEN`은 현재 컨텍스트의 실제 토큰 수(`total_input_tokens`)를 표시합니다. Claude Code 2.1.336부터 %의 기준은 모델 최대 창이 아니라 자동 압축 창(자동 압축이 꺼져 있으면 최대 창)입니다. 압축 창 크기는 페이로드에 없어 표시하지 않습니다.
 - `COST`는 세션이 5분을 넘으면 시간당 소진율 추정치(`~$X.X/h`)를 병기합니다.
 - `RATE_5H` / `RATE_7D`는 페이로드에 `rate_limits` 자체가 없으면(구독 플랜 아님·세션 첫 응답 전) `0%` 대신 `—`로 표시합니다. `rate_limits`는 있는데 창 하나만 빠져 있으면(리셋 직후, 또는 계정에 5시간 창이 없는 경우 — 2026-11 기준 `five_hour` 없이 `seven_day`만 오는 계정이 있음) 그 세그먼트만 숨깁니다.
 - `RATE_5H` / `RATE_7D`는 사용률이 윈도 경과율보다 15%p 이상 앞서면 🔥를 붙입니다 — 리셋 전에 리밋을 소진할 페이스라는 뜻입니다.
@@ -324,7 +324,7 @@ CC_DASH_USAGE_CACHE=/tmp/x-usage bash scripts/cc-dash-usage-fetch.sh -v && cat /
 기본 렌더의 기대 출력(`widgets.conf`가 아직 없는 상태 — clock·git 위젯은 사용자 환경을 반영하며, 위 `resets_at`은 과거 시각이라 `reset` 타이머가 표시되지 않습니다):
 
 ```
-🤖 Opus 4.7 (1M context) │ 🧠 effort high │ ⏱  dur 2m0s │ 📊 ctx 25% (50.0K/200.0K) │ 🪙 token 50.0K │ 💸 cost $0.50 │ ✏️  +120/-34
+🤖 Opus 4.7 (1M context) │ 🧠 effort high │ ⏱  dur 2m0s │ 📊 ctx 25% │ 🪙 token 50.0K │ 💸 cost $0.50 │ ✏️  +120/-34
 ⚡ now 7% │ 📅 week 26%
 🚀 cc v2.1.116 │ 🌿 git — │ 🕐 2026.04.21 14:53
 ```

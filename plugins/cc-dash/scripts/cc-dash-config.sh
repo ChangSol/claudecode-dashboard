@@ -19,7 +19,7 @@ WIDGETS=(
   "EFFORT:🧠 reasoning effort (모델 미지원 시 자동 숨김)"
   "DURATION:⏱ 경과 시간"
   "API_DUR:📡 API 소요 시간 (opt-in)"
-  "CTX:📊 ctx % (+사용/전체)"
+  "CTX:📊 ctx %"
   "CACHE:♨️ 프롬프트 캐시 적중률 + 만료까지 남은 시간 (opt-in)"
   "TOKEN:🪙 token"
   "COST:💸 cost (세션 누적, 5분+ 시 ~\$/h)"

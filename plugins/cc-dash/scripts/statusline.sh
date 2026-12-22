@@ -53,7 +53,7 @@ input="${input//\{/$'\n'}"
 input="${input//\}/$'\n'}"
 
 # ---------- 2. 필드 파싱 ----------
-MODEL="—" MODEL_ID="" CTX_SIZE=0 DURATION_MS=0 CTX_PCT=0 TOKENS=0 COST=""
+MODEL="—" MODEL_ID="" DURATION_MS=0 CTX_PCT=0 TOKENS=0 COST=""
 RATE_5H=0 RATE_5H_RESET=0 RATE_7D=0 RATE_7D_RESET=0
 CWD="" SESSION_ID="" PERM_MODE="" CC_VERSION=""
 LINES_ADD=0 LINES_DEL=0 API_DUR_MS=0 STYLE_NAME=""
@@ -112,7 +112,6 @@ while IFS= read -r line; do
     session_id|sessionId)   [[ -z "$SESSION_ID" ]] && SESSION_ID="$val";; # first-wins — remote.session_id 가 top-level 을 덮지 않도록
     permission_mode|permissionMode) PERM_MODE="$val";;
     version)      CC_VERSION="$val";;
-    context_window_size) val="${val// /}"; CTX_SIZE="$val";;
     total_duration_ms)   val="${val// /}"; DURATION_MS="$val";;
     total_api_duration_ms) val="${val// /}"; API_DUR_MS="$val";;
     total_input_tokens)  val="${val// /}"; TOKENS="$val";;
@@ -180,14 +179,8 @@ fmt_km() { # $1=n → REPLY_KM
 }
 fmt_km "$TOKENS"; TOKEN_FMT="$REPLY_KM"
 
-# ctx 절대량 — context_window_size 가 오면 % 뒤에 "used/total" 병기
-[[ -z "$CTX_SIZE" || "$CTX_SIZE" == "null" ]] && CTX_SIZE=0
-CTX_ABS=""
-if [ "$CTX_SIZE" -gt 0 ] 2>/dev/null; then
-  fmt_km $((CTX_SIZE * CTX_PCT / 100)); _ctx_used="$REPLY_KM"
-  fmt_km "$CTX_SIZE"
-  CTX_ABS=" (${_ctx_used}/${REPLY_KM})"
-fi
+# CTX 는 %만 표시한다 - used_percentage 의 분모는 2.1.336+ 에서 자동 압축 창이라 context_window_size 로
+# 역산하면 틀리고, 압축 창 크기는 페이로드에 없다. 절대량은 TOKEN(total_input_tokens) 이 맡는다.
 
 # Cost → $X.XX
 if [[ -n "$COST" && "$COST" != "null" && "$COST" != "0" ]]; then
@@ -522,7 +515,7 @@ fi
 [[ "$CFG_EFFORT"   == "1" && -n "$EFFORT_LEVEL" ]] && append L1 "🧠 effort ${EFFORT_LEVEL}"
 [[ "$CFG_DURATION" == "1" ]] && append L1 "⏱  dur ${TIME}"
 [[ "$CFG_API_DUR"  == "1" ]] && append L1 "📡 api ${API_TIME}"
-[[ "$CFG_CTX"      == "1" ]] && append L1 "📊 ctx ${CTX_COLOR}${CTX_PCT}%${RST}${CTX_ABS}"
+[[ "$CFG_CTX"      == "1" ]] && append L1 "📊 ctx ${CTX_COLOR}${CTX_PCT}%${RST}"
 [[ -n "$CACHE_DISPLAY"     ]] && append L1 "${CACHE_DISPLAY}"
 [[ "$CFG_TOKEN"    == "1" ]] && append L1 "🪙 token ${TOKEN_FMT}"
 [[ "$CFG_COST"     == "1" ]] && append L1 "💸 cost ${COST_DISPLAY}"

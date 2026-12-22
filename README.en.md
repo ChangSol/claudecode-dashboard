@@ -144,9 +144,9 @@ After saving, `/ccd list` and `/ccd-setup` resolve to the plugin commands. User-
 | `EFFORT`   | on  | Current reasoning effort (low·medium·high·xhigh·max) — reflects `/effort` changes immediately, hidden when the model doesn't support it | `🧠 effort xhigh`             | 1 |
 | `DURATION` | on  | Wall-clock time since the session started | `⏱  dur 22m23s`                 | 1 |
 | `API_DUR`  | **off** | Cumulative time spent waiting on API calls | `📡 api 4m32s`              | 1 |
-| `CTX`      | on  | Context usage — appends used/total when the payload carries it | `📊 ctx 25% (50.0K/200.0K)`     | 1 |
+| `CTX`      | on  | Context usage (relative to the auto-compact window) | `📊 ctx 25%`     | 1 |
 | `CACHE`    | **off** | Prompt-cache hit rate + time left until expiry while warm (`prompt_cache`, 2.1.251+) | `♨️ cache 91% 46m` / `🧊 cache 91% cold` | 1 |
-| `TOKEN`    | on  | Cumulative input tokens for the session | `🪙 token 58.3K`                | 1 |
+| `TOKEN`    | on  | Input tokens currently in context (cache reads/writes included) | `🪙 token 58.3K`                | 1 |
 | `COST`     | on  | Session cost — appends burn rate past 5 minutes | `💸 cost $1.66 (~$4.5/h)`       | 1 |
 | `LINES`    | on  | Code lines added/removed during the session | `✏️  +120/-34`                  | 1 |
 | `BUDGET`   | **off** | Today's spend against a daily budget — JSONL scan, pay-as-you-go plans | `💰 budget $4.21/$15 (28%)`| 1 |
@@ -166,7 +166,7 @@ After saving, `/ccd list` and `/ccd-setup` resolve to the plugin commands. User-
 Context %, `now` (5h), `week` (7d), and budget % share the same threshold colors: green → amber (≥50%) → red (≥80%).
 
 Usage extras (no separate toggles — they ride their parent widget):
-- `CTX` appends `(used/total)` when the payload carries `context_window_size`.
+- `CTX` shows only the percentage; `TOKEN` shows the actual tokens in context (`total_input_tokens`). Since Claude Code 2.1.336 the % is relative to the auto-compact window (or the model's maximum window when auto-compact is off). The payload does not carry the auto-compact window size, so it is not shown.
 - `COST` appends an hourly burn-rate estimate (`~$X.X/h`) once the session is 5+ minutes old.
 - `RATE_5H` / `RATE_7D` show `—` instead of `0%` when the payload has no `rate_limits` at all (not a subscription plan, or before the session's first response). If `rate_limits` is present but one window is missing (right after a reset, or when the account has no 5-hour window — as of 2026-11 some accounts get only `seven_day`, no `five_hour`), only that segment is hidden.
 - `RATE_5H` / `RATE_7D` append 🔥 when your usage % is ≥15 points ahead of the window's elapsed time — you are on pace to exhaust the limit before it resets.
@@ -324,7 +324,7 @@ CC_DASH_USAGE_CACHE=/tmp/x-usage bash scripts/cc-dash-usage-fetch.sh -v && cat /
 Expected output for the default render (no `widgets.conf` yet — clock and git widgets reflect your environment; the `resets_at` timestamps above are in the past, so no `reset` timers appear):
 
 ```
-🤖 Opus 4.7 (1M context) │ 🧠 effort high │ ⏱  dur 2m0s │ 📊 ctx 25% (50.0K/200.0K) │ 🪙 token 50.0K │ 💸 cost $0.50 │ ✏️  +120/-34
+🤖 Opus 4.7 (1M context) │ 🧠 effort high │ ⏱  dur 2m0s │ 📊 ctx 25% │ 🪙 token 50.0K │ 💸 cost $0.50 │ ✏️  +120/-34
 ⚡ now 7% │ 📅 week 26%
 🚀 cc v2.1.116 │ 🌿 git — │ 🕐 2026.04.21 14:53
 ```
